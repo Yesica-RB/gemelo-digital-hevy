@@ -1,0 +1,67 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemelo digital del entrenamiento</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--bd:#2a2f3a;--tx:#e8eaf0;--mut:#8b93a5;--ok:#3ecf8e;--wa:#f5b942;--bad:#ef5b5b;--ac:#7c9cff}
+*{box-sizing:border-box}body{margin:0;font-family:Carlito,Calibri,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;gap:12px;align-items:center;padding:14px 22px;border-bottom:1px solid var(--bd)}
+h1{font-size:20px;margin:0;font-weight:600}.chip{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--bd);color:var(--mut)}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}
+main{display:grid;grid-template-columns:320px 1fr 340px;gap:14px;padding:16px 22px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px;font-weight:600}
+.big{font-size:44px;font-weight:600;line-height:1}.sub{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 4px;border-bottom:1px solid var(--bd);text-align:right}th:first-child,td:first-child{text-align:left}
+.al{padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:13px;border-left:3px solid var(--wa);background:#1c2029}.al.alta{border-color:var(--bad)}.al.info{border-color:var(--ok);color:var(--mut)}
+button{background:#232838;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;margin:0 6px 6px 0}button:hover{border-color:var(--ac)}
+.leg{display:flex;gap:10px;font-size:12px;color:var(--mut);margin-top:8px;flex-wrap:wrap}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Gemelo digital del entrenamiento · empuje de caderas</h1><span id="c1" class="chip">replayer</span><span id="c2" class="chip">InfluxDB</span><span id="c3" class="chip">datos</span><span id="c4" class="chip"></span></header>
+<main>
+<section class="card"><h2>Fatiga por grupo muscular</h2>
+<svg viewBox="0 0 200 330" width="100%" style="max-width:240px;max-height:60vh;display:block;margin:0 auto" role="img" aria-label="Silueta con tres zonas">
+<circle cx="100" cy="30" r="20" fill="#2a2f3a"/><rect x="62" y="55" width="76" height="80" rx="18" fill="#2a2f3a"/>
+<rect x="38" y="58" width="22" height="82" rx="10" fill="#242936"/><rect x="140" y="58" width="22" height="82" rx="10" fill="#242936"/>
+<ellipse id="z_gluteo" cx="100" cy="150" rx="40" ry="26" fill="#444"/>
+<rect id="z_cuadriceps" x="62" y="176" width="34" height="84" rx="16" fill="#444"/><rect id="z_femoral" x="104" y="176" width="34" height="84" rx="16" fill="#444"/>
+<rect x="66" y="262" width="26" height="52" rx="12" fill="#242936"/><rect x="108" y="262" width="26" height="52" rx="12" fill="#242936"/>
+<text x="100" y="153" text-anchor="middle" font-size="11" fill="#fff">glúteo</text><text x="79" y="222" text-anchor="middle" font-size="10" fill="#fff">cuádr.</text><text x="121" y="222" text-anchor="middle" font-size="10" fill="#fff">femoral</text></svg>
+<div class="leg"><span><i style="background:#5b8def"></i>carga baja</span><span><i style="background:#3ecf8e"></i>óptima</span><span><i style="background:#f5b942"></i>atención</span><span><i style="background:#ef5b5b"></i>riesgo</span></div>
+<table style="margin-top:10px"><thead><tr><th>Grupo</th><th>ACWR</th><th>Estado</th></tr></thead><tbody id="tf"></tbody></table>
+<p class="sub">ACWR = carga de 7 días / media semanal de 28 días.</p></section>
+<section style="display:grid;gap:14px;align-content:start">
+<div class="card"><h2>Recomendación para la próxima sesión</h2><div style="display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap">
+<div><div class="big"><span id="kg">–</span><span style="font-size:20px"> kg</span></div><div class="sub">carga para 8 repeticiones</div></div>
+<div><div class="big" style="font-size:30px"><span id="e1">–</span></div><div class="sub">e1RM previsto</div></div>
+<div><div class="big" style="font-size:30px;color:var(--mut)"><span id="e0">–</span></div><div class="sub">si repites la última</div></div></div></div>
+<div class="card"><h2>e1RM por sesión</h2><svg id="ch" viewBox="0 0 600 190" width="100%"></svg><div class="sub" id="chn"></div></div>
+<div class="card"><h2>Predicción frente a lo real (en directo)</h2><table><thead><tr><th>Sesión</th><th>Previsto</th><th>Real</th><th>Error</th></tr></thead><tbody id="tc"></tbody></table><p class="sub" id="mae"></p></div></section>
+<section style="display:grid;gap:14px;align-content:start">
+<div class="card"><h2>Alertas</h2><div id="al"><div class="sub">Sin alertas</div></div></div>
+<div class="card"><h2>Mandos de la demo</h2>
+<button onclick="cmd('pausa')">Cortar datos</button><button onclick="cmd('reanudar')">Reanudar</button>
+<button onclick="cmd('atipico')">Inyectar dato atípico</button><button onclick="cmd('reiniciar')">Reiniciar demo</button>
+<p class="sub">«Cortar datos» provoca la alarma de dato obsoleto. «Atípico» envía una serie con el doble de peso.</p></div>
+<div class="card"><h2>Calidad del dato</h2><div id="q" class="sub"></div></div></section></main>
+<script>
+const col={'carga baja':'#5b8def','óptima':'#3ecf8e','atención':'#f5b942','riesgo':'#ef5b5b','sin datos':'#555'};
+function cmd(c){fetch('/api/cmd/'+c,{method:'POST'})}
+function chip(id,t,ok){const e=document.getElementById(id);e.textContent=t;e.className='chip '+(ok===true?'ok':ok===false?'bad':'')}
+async function tick(){let s;try{s=await (await fetch('/api/estado')).json()}catch(e){chip('c1','sin conexión',false);return}
+chip('c1','replayer: '+s.replayer,s.replayer==='corriendo'?true:undefined);chip('c2','InfluxDB: '+s.influx,s.influx==='ok'?true:s.influx==='sin_datos'?undefined:false);
+const sd=s.segundos_sin_datos;chip('c3',sd==null?'esperando datos':'último dato hace '+sd+' s',sd==null?undefined:(sd>12?false:true));
+chip('c4',s.ahora_evento&&s.ahora_evento!=='None'?'fecha simulada: '+s.ahora_evento.slice(0,10):'');
+if(s.pred){document.getElementById('kg').textContent=s.pred.carga_recomendada_kg;document.getElementById('e1').textContent=s.pred.e1rm_pred;document.getElementById('e0').textContent=s.pred.baseline_ultima}
+let tf='';for(const g of ['gluteo','cuadriceps','femoral']){const f=(s.fatiga||{})[g];if(!f)continue;document.getElementById('z_'+g).setAttribute('fill',col[f.estado]||'#555');tf+=`<tr><td>${g}</td><td>${f.acwr??'–'}</td><td>${f.estado}</td></tr>`}document.getElementById('tf').innerHTML=tf;
+document.getElementById('al').innerHTML=(s.alertas||[]).length?s.alertas.map(a=>`<div class="al ${a.estado==='resuelta'||a.estado==='normal'?'info':a.nivel==='alta'?'alta':''}"><b>${a.hora}</b> · ${a.texto}</div>`).join(''):'<div class="sub">Sin alertas</div>';
+document.getElementById('tc').innerHTML=(s.comparativa||[]).slice(-8).map(c=>`<tr><td>${c.sesion}${c.atipica?' *':''}</td><td>${c.e1rm_pred}</td><td>${c.e1rm_real}</td><td>${c.error>0?'+':''}${c.error}</td></tr>`).join('');
+const cm=s.comparativa||[];document.getElementById('mae').textContent=cm.length?('Error medio absoluto en directo: '+(cm.reduce((a,c)=>a+Math.abs(c.error),0)/cm.length).toFixed(1)+' kg ('+cm.length+' sesiones). * = sesión atípica'):'Esperando la primera sesión…';
+const q=s.calidad||{};document.getElementById('q').innerHTML=`Buena: <b>${q['0']||0}</b> · Sospechosa: <b>${q['1']||0}</b> · Mala (falta peso o repeticiones): <b>${q['2']||0}</b><br>RPE: no disponible en el export de Hevy (siempre vacío).`;
+const d=(s.serie_e1rm||[]).filter(x=>x.t>='2026-08-30');if(d.length>1){const W=600,H=190,m=28,mx=Math.max(...d.map(x=>x.e1rm))*1.08,mn=Math.min(...d.map(x=>x.e1rm))*0.9;
+const X=i=>m+i*(W-2*m)/(d.length-1),Y=v=>H-m-(v-mn)/(mx-mn)*(H-2*m);let h=`<polyline fill="none" stroke="#7c9cff" stroke-width="2" points="${d.map((x,i)=>X(i)+','+Y(x.e1rm)).join(' ')}"/>`;
+d.forEach((x,i)=>{h+=`<circle cx="${X(i)}" cy="${Y(x.e1rm)}" r="4" fill="${x.atipica?'#ef5b5b':'#7c9cff'}"/>`});
+if(s.pred)h+=`<circle cx="${W-m+10}" cy="${Y(s.pred.e1rm_pred)}" r="6" fill="none" stroke="#3ecf8e" stroke-width="2"/>`;
+h+=`<text x="${m}" y="14" fill="#8b93a5" font-size="11">${mx.toFixed(0)} kg</text><text x="${m}" y="${H-6}" fill="#8b93a5" font-size="11">${d[0].t}</text><text x="${W-m-60}" y="${H-6}" fill="#8b93a5" font-size="11">${d[d.length-1].t}</text>`;document.getElementById('ch').innerHTML=h;
+document.getElementById('chn').textContent='Círculo verde = previsión de la próxima sesión. Rojo = sesión atípica.'}}
+setInterval(tick,1000);tick();
+</script></body></html>
