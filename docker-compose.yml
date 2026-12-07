@@ -1,0 +1,38 @@
+name: gemelo-atleta
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    volumes: ["./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+    ports: ["1883:1883"]
+    healthcheck:
+      test: ["CMD-SHELL","mosquitto_sub -t '$$SYS/#' -C 1 -i healthcheck -W 3 || exit 1"]
+      interval: 5s
+      retries: 10
+  influxdb:
+    image: influxdb:1.8
+    environment: { INFLUXDB_DB: gemelo, INFLUXDB_HTTP_AUTH_ENABLED: "false" }
+    volumes: ["influx-data:/var/lib/influxdb"]
+    healthcheck:
+      test: ["CMD-SHELL","curl -sf http://localhost:8086/ping || exit 1"]
+      interval: 5s
+      retries: 10
+  twin:
+    build: .
+    command: ["python","twin/twin.py"]
+    environment: { MQTT_HOST: mosquitto, INFLUX_URL: "http://influxdb:8086", STALE_S: "12", REPLAY_DESDE: "2026-10-15" }
+    ports: ["8080:8080"]
+    depends_on:
+      mosquitto: { condition: service_healthy }
+      influxdb: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8080/salud')"]
+      interval: 5s
+      retries: 10
+  replayer:
+    build: .
+    command: ["python","replayer/replayer.py"]
+    environment: { MQTT_HOST: mosquitto, REPLAY_DESDE: "2026-10-15", DT_SERIE: "0.8", DT_SESION: "5", BUCLE: "0" }
+    depends_on:
+      twin: { condition: service_healthy }
+volumes:
+  influx-data:
