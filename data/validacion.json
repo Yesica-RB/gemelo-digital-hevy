@@ -1,0 +1,35 @@
+{
+ "n_seleccion": 8,
+ "n_sesiones_post_reinicio": 18,
+ "n_predicciones": 14,
+ "n_test": 6,
+ "fechas_test": [
+  "2026-10-15",
+  "2026-10-20",
+  "2026-10-22",
+  "2026-10-26",
+  "2026-10-28",
+  "2026-11-11"
+ ],
+ "mae_walkforward_last": 13.48,
+ "mae_test_last": 5.78,
+ "mae_walkforward_ewma": 13.18,
+ "mae_test_ewma": 4.93,
+ "mae_walkforward_damped": 13.53,
+ "mae_test_damped": 6.09,
+ "mae_walkforward_ridge": 12.93,
+ "mae_test_ridge": 5.14,
+ "mae_seleccion_last": 19.25,
+ "mae_seleccion_ewma": 19.36,
+ "mae_seleccion_damped": 19.1,
+ "mae_seleccion_ridge": 18.78,
+ "modelo_elegido_por_seleccion": "ridge",
+ "mae_walkforward_sin_atipicas_last": 13.28,
+ "mae_walkforward_sin_atipicas_ewma": 12.04,
+ "mae_walkforward_sin_atipicas_damped": 13.74,
+ "mae_walkforward_sin_atipicas_ridge": 12.95,
+ "sesiones_atipicas": [
+  "2026-09-10",
+  "2026-09-28"
+ ]
+}
